@@ -1,0 +1,27 @@
+{
+  "environments": [
+    {
+      "type": "winpython",
+      "name": "WinPython 3.10.5",
+      "path": "C:/WPy64-31050/python-3.10.5.amd64/lib/site-packages",
+      "priority": 10,
+      "active": true
+    },
+    {
+      "type": "conda", 
+      "name": "miniconda-base",
+      "path": "C:/Users/User/miniconda3/lib/python3.10/site-packages",
+      "priority": 8,
+      "active": true
+    },
+    {
+      "type": "virtualenv",
+      "name": "project-venv", 
+      "path": "C:/Projects/myapp/venv/lib/python3.10/site-packages",
+      "priority": 12,
+      "active": false
+    }
+  ],
+  "default_type": "winpython",
+  "last_updated": "2025-06-27T19:56:00Z"
+}

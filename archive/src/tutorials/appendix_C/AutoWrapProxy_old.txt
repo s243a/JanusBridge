@@ -1,0 +1,148 @@
+class AutoWrapProxy:
+    """Automatically wraps RPyC proxies for better usability."""
+    
+    def __init__(self, remote_proxy, name=None, pre_shouldWrap=None,post_shouldWrap=None):
+        self._remote = remote_proxy
+        self._name = name or self._get_safe_name(remote_proxy)
+        
+        self.pre_shouldWrap = lambda x: False
+        self.post_shouldWrap = lambda x,y: y 
+        if pre_shouldWrap is not None:
+            self.pre_shouldWrap=pre_shouldWrap
+        if post_shouldWrap is not None: 
+            self.post_shouldWrap = post_shouldWrap
+    
+    def _get_safe_name(self, obj):
+        print(f"AutoWrapProxy._get_safe_name({str(obj)})")
+        """Safely get a name for the object."""
+        try:
+            if hasattr(obj, '__name__'):
+                return obj.__name__
+            elif hasattr(obj, '__class__'):
+                return obj.__class__.__name__
+            else:
+                return str(type(obj).__name__)
+        except:
+            return 'UnknownProxy'
+    
+    def __getattr__(self, name):
+        print(f"AutoWrapProxy.__getattr__({name})")
+        attr = getattr(self._remote, name)
+        # Only wrap RPyC proxies, not simple types
+        if self.should_wrap(attr):
+            result2=AutoWrapProxy(attr, name)
+            print(f"restult2: {str(result2)}")
+            return result2
+        return attr
+    
+    def __call__(self, *args, **kwargs):
+        print(f"AutoWrapProxy.__call__(args={args},kwargs={kwargs})")
+        result = self._remote(*args, **kwargs)
+        # Only wrap if result is an RPyC proxy and not a simple type
+        if self.should_wrap(result):
+            result2=AutoWrapProxy(result, self._get_safe_name(result))
+            print(F"result2 {str(result2)}")
+            return result2
+        return result
+    
+    def __str__(self):
+        # Use the same pattern as RemoteModuleWrapper for clarity
+        print("AutoWrapProxy.__str__)")
+        try:
+            proxied_type = type(object.__getattribute__(self, '_remote')).__name__
+            name = object.__getattribute__(self, '_name')
+        except Exception:
+            proxied_type = "Unknown"
+            name = "Unknown"
+        return f"<AutoWrapProxy for '{name}' [{proxied_type}]>"
+
+    def __repr__(self):
+        print("AutoWrapProxy.__repr__")
+        try:
+            name = object.__getattribute__(self, '_name')
+        except Exception:
+            name = "Unknown"
+        return f"<AutoWrapProxy for '{name}' at {hex(id(self))}>"
+    
+    def __dir__(self):
+        """Provide directory listing for tab completion."""
+        print(f"AutoWrapProxy.__dir__")
+        try:
+            return dir(self._remote)
+        except:
+            return []
+    
+    # Add special methods to make the proxy more transparent
+    def __getitem__(self, key):
+        print(f"AutoWrapProxy.__getitem__({str(key)})")
+        result = self._remote[key]
+        if self.should_wrap(result):
+            return AutoWrapProxy(result, f"{self._name}[{key}]")
+        return result
+    
+    def __setitem__(self, key, value):
+        print(f"AutoWrapProxy.__setitem__({str(key)}","{str(value)})")
+        self._remote[key] = value
+    
+    #def __len__(self):
+    #    print(f"AutoWrapProxy.__len__")
+    #    try:
+    #        return len(self._remote)
+    #    except TypeError:
+    #        raise TypeError(f"object of type '{self._name}' has no len()")
+    #
+    #def __iter__(self):
+    #    print(f"AutoWrapProxy.__iter__")
+    #    try:
+    #        for item in self._remote:
+    #            if self.should_wrap(item):
+    #                yield AutoWrapProxy(item, f"{self._name}[item]")
+    #            else:
+    #                yield item
+    #    except TypeError:
+    #        raise TypeError(f"'{self._name}' object is not iterable")
+    def __bool__(self):
+        print(f"AutoWrapProxy.__bool__")
+        """Support truth value testing."""
+        try:
+            return bool(self._remote)
+        except:
+            return True  # Proxy objects are "truthy"
+    def __enter__(self):
+        """Support context manager protocol if remote object does."""
+        print(f"AutoWrapProxy.__enter__")
+        if hasattr(self._remote, '__enter__'):
+            result = self._remote.__enter__()
+            if self.should_wrap(result):
+                print('wrapping in __enter__')
+                return AutoWrapProxy(result, f"{self._name}.__enter__()")
+            return result
+        raise AttributeError(f"'{self._name}' object does not support context manager protocol")
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Support context manager protocol if remote object does."""
+        print(f"AutoWrapProxy.__exit__")
+        if hasattr(self._remote, '__exit__'):
+            return self._remote.__exit__(exc_type, exc_val, exc_tb)
+        raise AttributeError(f"'{self._name}' object does not support context manager protocol")
+    def should_wrap(self,obj):
+        print(f"AutoWrapProxy.should_wrap({str(obj)})")
+        wrap_value=False
+        if self.pre_shouldWrap(obj):
+            wrap_value=True
+        elif is_RemoteModuleWrapper(obj):
+            print("We should wrap this!")
+            wrap_value=True # Unless perhaps we decide to include the remote wrapper locally.
+        elif is_rpyc_proxy(obj) and not is_simple_type(obj):
+            wrap_value=True # I'm not 100% sure we need to wrap these
+        elif is_routing_remote_method(obj):
+            wrap_value=True
+            
+        print(f"obj: {obj}")
+        if self.post_shouldWrap(obj,wrap_value):
+           print("Wrapping=True from should_wrap")
+           return True
+        
+        else:
+           print("Not Wrapping")
+           return False

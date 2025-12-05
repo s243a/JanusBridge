@@ -1,0 +1,14 @@
+py_call(importlib:import_module('remote_execution'), RE),
+   py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+   py_call(Bridge:secure_connection(), Context),
+   py_call(Context:'__enter__'(), Proxy),
+   py_call(Proxy:modules, Modules),
+   format('Remote modules: ~w~n', [Modules]),
+   py_call(Modules:'__dir__'(), ModuleNames),
+   format('Remote module names: ~w~n', [ModuleNames]).
+   
+py_call(importlib:import_module('remote_execution'), RE),
+   py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+   py_call(Bridge:secure_connection(), Context),
+   py_call(Context:'__enter__'(), Proxy),
+   py_call(Proxy:modules:sys, Sys).

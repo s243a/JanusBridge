@@ -1,0 +1,80 @@
+├── docs
+│   ├── project_spec.md
+│   └── tutorial
+│       ├── Appendix B.md
+│       ├── Back of Book.md
+│       ├── Ch1_Intro_to_Janus.md
+│       ├── Ch2_entironment_setup.md
+│       ├── Ch2_entironment_setup_old.md
+│       ├── Preface.md
+│       └── old
+│           ├── 01-introduction_to_Janus.md
+│           ├── 02-entironment_setup.md
+│           ├── A-higher_order_functions.md
+│           └── Preface.md
+├── project_structure.txt
+├── scripts
+│   ├── README.md
+│   ├── init.pl
+│   ├── init_old.pl
+│   ├── init_old2.pl
+│   ├── python_only
+│   │   └── windows
+│   │       └── win_python
+│   │           └── ConEMU_winpython-Console.bat
+│   ├── quick_test.bat
+│   └── setup_janus_console.bat
+└── src
+    ├── core
+    │   ├── __pycache__
+    │   │   ├── dict_wrapper.cpython-310.pyc
+    │   │   ├── exportable_functions.cpython-310.pyc
+    │   │   ├── polynomial_ops.cpython-310.pyc
+    │   │   └── remote_execution.cpython-310.pyc
+    │   ├── dict_wrapper.py
+    │   ├── exportable_functions.py
+    │   ├── polynomial_ops.py
+    │   ├── reed_muller_ops.py
+    │   └── remote_execution.py
+    ├── examples
+    │   └── python_test_module_patterns.pl
+    └── tutorials
+        ├── appendix_A
+        │   ├── __pycache__
+        │   │   └── higher_order_functions.cpython-310.pyc
+        │   ├── appendix_a_examples.pl
+        │   └── higher_order_functions.py
+        ├── appendix_B
+        │   ├── activate_janus_venv.bat
+        ├── appendix_C
+        │   ├── README.md
+        │   ├── appendix_c_remote.pl
+        │   ├── setup_rpyc_server.py
+        │   └── test_server.py
+        ├── chapter01
+        │   ├── __pycache__
+        │   │   ├── chapter01_basic.cpython-310.pyc
+        │   │   └── chapter01_numpy.cpython-310.pyc
+        │   ├── chapter01_README.md
+        │   ├── chapter01_basic.py
+        │   ├── chapter01_numpy.py
+        │   ├── chapter01_tutorial.pl
+        │   └── old
+        │       ├── basic_setup.py
+        │       ├── first_integration.pl
+        │       └── polynomial_tutorial.py
+        ├── chapter02
+        │   ├── Comprehensive_fallback_env_det.pl
+        │   ├── README.md
+        │   ├── README_ch2(JanusBridge)_old.md
+        │   ├── chapter02_config.json
+        │   ├── chapter02_tutorial.pl
+        │   ├── chapter02_tutorial_old.pl
+        │   ├── chapter02_tutorial_old2.pl
+        │   ├── environment_detector.pl
+        │   ├── environment_detector.py
+        │   ├── hardcoded_fallback_env_det.pl
+        │   ├── simple_config.json
+        │   ├── test_simple.json
+        │   └── tierd_fallback_env_det.pl
+        └── chapter03

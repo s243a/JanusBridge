@@ -1,0 +1,169 @@
+py_call(Proxy:modules:dict_wrapper, RemoteDictWrapper),
+       py_call(RemoteDictWrapper:'DictWrapper'(_{test_data:42, host:'remote'}), RemoteDict),
+       py_call(RemoteDict:get('test_data'), Value),
+       format('Remote DictWrapper test: ~w~n', [Value]).
+
+py_call(importlib:import_module('remote_execution'), Remote_Execution),
+py_call(importlib:reload(Remote_Execution), RE),         
+py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+py_call(Bridge:secure_connection(), Context),
+py_call(Context:'__enter__'(), Proxy),       
+py_call(Proxy:modules:dict_wrapper, RemoteDictWrapper),
+format('RemoteDictWrapper: ~w~n',[RemoteDictWrapper]),
+py_call(RemoteDictWrapper:'DictWrapper'(_{test_data:42, host:'remote'}), RemoteDict),
+format('RemoteDict: ~w~n',[RemoteDict]).
+
+py_call(importlib:import_module('remote_execution'), Remote_Execution),
+py_call(importlib:reload(Remote_Execution), RE),         
+py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+py_call(Bridge:secure_connection(), Context),
+py_call(Context:'__enter__'(), Proxy),       
+py_call(Proxy:modules:dict_wrapper, RemoteDictWrapper),
+format('RemoteDictWrapper: ~w~n',[RemoteDictWrapper]),
+py_call(RemoteDictWrapper:'DictWrapper'(_{test_data:42, host:'remote'}), RemoteDict),
+format('RemoteDict: ~w~n',[RemoteDict]).
+
+
+import_top_module
+
+py_call(importlib:import_module('remote_execution'), Remote_Execution),
+py_call(importlib:reload(Remote_Execution), RE),         
+py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+py_call(Bridge:secure_connection(), Context),
+py_call(Context:'__enter__'(), Proxy),
+format('Proxy: ~w~n',[Proxy]),
+py_call(Proxy:root:import_top_module, ITM),
+format('ITM: ~w~n',[ITM]),
+py_call(ITM:'__call__'(xml), XML),
+format('XML: ~w~n',[XML]).
+
+py_call(importlib:import_module('remote_execution'), Remote_Execution),
+py_call(importlib:reload(Remote_Execution), RE),         
+py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+py_call(Bridge:secure_connection(), Context),
+py_call(Context:'__enter__'(), Proxy),
+format('Proxy: ~w~n',[Proxy]),
+py_call(Proxy:root:import_top_module(xml), XML),
+py_call(XML:__name__, Name),
+format('Module name: ~w~n', [Name]).
+
+py_call(importlib:import_module('remote_execution'), Remote_Execution),
+py_call(importlib:reload(Remote_Execution), RE),         
+py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+py_call(Bridge:secure_connection(), Context),
+py_call(Context:'__enter__'(), Proxy),
+format('Proxy: ~w~n',[Proxy]),
+py_call(Proxy:root:import_top_module(xml), XML),
+format('XML: ~w~n', [XML]).
+
+py_call(importlib:import_module('remote_execution'), Remote_Execution),
+py_call(importlib:reload(Remote_Execution), RE),         
+py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+py_call(Bridge:secure_connection(), Context),
+py_call(Context:'__enter__'(), Proxy),
+format('Proxy: ~w~n',[Proxy]),
+py_call(Proxy:wrapped_root:import_top_module, ITM),
+format('ITM: ~w~n',[ITM]),
+py_call(ITM:'__call__'(xml), XML),
+format('XML: ~w~n',[XML]).
+
+py_call(importlib:import_module('remote_execution'), Remote_Execution),
+py_call(importlib:reload(Remote_Execution), RE),         
+py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+py_call(Bridge:secure_connection(), Context),
+py_call(Context:'__enter__'(), Proxy),
+format('Proxy: ~w~n',[Proxy]),
+py_call(Proxy:wrapped_root:import_top_module(xml), XML),
+format('XML: ~w~n',[XML]).
+
+py_call(importlib:import_module('remote_execution'), Remote_Execution),
+py_call(importlib:reload(Remote_Execution), RE),         
+py_call(RE:create_unsecured_bridge('localhost', {}), Bridge),
+py_call(Bridge:secure_connection(), Context),
+py_call(Context:'__enter__'(), Proxy),
+format('Proxy: ~w~n',[Proxy]),
+py_call(Proxy:wrapped_root:import_top_module(os), OS),
+py_call(OS:'__name__', Name),
+format('OS module name: ~w~n', [Name]).
+
+
+
+============= Test Manual Wrapping ==============
+
+% 1. Import a module and print its docstring
+setup_proxy(Proxy,RE),
+py_call(Proxy:wrapped_root:import_top_module(os), OS),
+py_call(OS:'__name__',  NameWrapped),
+py_call(RE:'unwrap_value'(NameWrapped), Name),
+format('OS module name: ~w~n', [Name]).
+
+% 2. Import a module and access an attribute
+setup_proxy(Proxy,RE),
+py_call(Proxy:wrapped_root:import_top_module(sys), SYS),
+py_call(SYS:version, VersionWrapped),
+py_call(RE:'unwrap_value'(VersionWrapped), Version),
+format('Remote sys.version: ~w~n', [Version]).
+
+% 3. Import a module and call a method
+setup_proxy(Proxy,RE),
+py_call(Proxy:wrapped_root:import_top_module(math), MATH),
+py_call(MATH:sqrt(49), SqrtResultWrapped),
+py_call(RE:'unwrap_value'(SqrtResultWrapped), SqrtResult),
+format('Remote math.sqrt(49): ~w~n', [SqrtResult]).
+
+% 4. Try a non-existent module to check error handling
+setup_proxy(Proxy),
+catch(
+    py_call(Proxy:wrapped_root:import_top_module(notamodule), X),
+    Error,
+    format('Expected error: ~w~n', [Error])
+).
+
+============= Test Auto Wrapping ==============
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:'auto_root':import_top_module('xml.dom.minidom'), Minidom),
+py_call(Minidom:'__doc__', Doc),
+format('Minidom doc: ~w~n', [Doc]).
+
+% 2. Access a submodule attribute
+setup_proxy(Proxy,RE),
+py_call(Proxy:auto_root:import_top_module('os'), OS),
+format('OS: ~w~n', [OS]),
+py_call(OS:path, PathModule),
+format('PathModule: ~w~n', [PathModule]),
+py_call(PathModule:'__name__', PathName),
+format('OS path module name: ~w~n', [PathName]).
+
+% 3. Use a built-in function via auto_root
+py_call(Proxy:auto_root:import_top_module('builtins'), Builtins),
+py_call(Builtins:len([1,2,3,4]), Length),
+format('Length of list: ~w~n', [Length]).
+
+% 4. Try calling a function that returns a simple type
+py_call(Proxy:auto_root:import_top_module('math'), Math),
+py_call(Math:factorial(5), Fact),
+format('Factorial of 5: ~w~n', [Fact]).
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:auto_root:import_top_module, ITM),
+format('ITM: ~w~n', [ITM]),
+py_call(ITM:'__call__'('os'), OS),
+format('OS: ~w~n', [OS]),
+py_call(OS:path, PathModule),
+format('PathModule: ~w~n', [PathModule]),
+py_call(PathModule:'__name__', PathName),
+format('OS path module name: ~w~n', [PathName]).
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:wrapped_root:import_top_module(os), OS),
+format('OS: ~w~n',[OS]),
+py_call(OS:'__name__',  NameWrapped),
+py_call(RE:'unwrap_value'(NameWrapped), Name),
+format('OS module name: ~w~n', [Name]).
+
+This is actually pretty good, and could be the basis for a paper, but the real reason we want it is as background material to develop appendix D. I'll note that the following case:
+
+"RPyC proxy objects (is_rpyc_proxy and not is_simple_type): Remote objects that aren't basic types"
+
+Doesn't necessarily require wrapping, but wrapping is the simpler way to deal with it. Our SmartAutoWrapProxy attempts to deal with this by checking if the class is available locally, and if it is not wrapping it. This will be our next thing to test. Aside from checking if a class exists locally, another option could be to serialize the class definitions and send them over the proxy, and load them via the serialized string This last approach, could be part of  SmartAutoWrapProxy or alternatively as an even higher level proxy.

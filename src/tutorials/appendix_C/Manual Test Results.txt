@@ -1,0 +1,165 @@
+
+============ Manual Wrap Test #1 ==========
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:wrapped_root:import_top_module(os), OS),
+py_call(OS:'__name__',  NameWrapped),
+py_call(RE:'unwrap_value'(NameWrapped), Name),
+format('OS module name: ~w~n', [Name]).
+
+Testing RPyC modules access...
+✓ RPyC modules access successful
+✓ Basic RPyC connection working
+✓ dict_wrapper available remotely
+Proxy: <py_SecureRPyCProxy>(00000178df17fd00)
+_proxy: <function RootProxy.__getattr__.<locals>.remote_method at 0x00000178DF1C8AF0>
+exposed_import_top_module called with args=('os',), kwargs={}, result=<ServerRemoteModuleWrapper for 'os'>
+OS module name: os
+Proxy = <py_SecureRPyCProxy>(00000178df17fd00),
+RE = <py_module>(00000178ddcdec50),
+OS = <py_ClientModuleWrapper>(00000178df331a20),
+NameWrapped = <py_ClientModuleWrapper>(00000178df331750),
+Name = os.
+
+============ Manual Wrap Test #2 ==========
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:wrapped_root:import_top_module(sys), SYS),
+py_call(SYS:version, VersionWrapped),
+py_call(RE:'unwrap_value'(VersionWrapped), Version),
+format('Remote sys.version: ~w~n', [Version]).
+
+Testing RPyC modules access...
+✓ RPyC modules access successful
+✓ Basic RPyC connection working
+✓ dict_wrapper available remotely
+Proxy: <py_SecureRPyCProxy>(00000178df331ea0)
+_proxy: <function RootProxy.__getattr__.<locals>.remote_method at 0x00000178DF27A320>
+exposed_import_top_module called with args=('sys',), kwargs={}, result=<ServerRemoteModuleWrapper for 'sys'>
+Remote sys.version: 3.10.5 (tags/v3.10.5:f377153, Jun  6 2022, 16:14:13) [MSC v.1929 64 bit (AMD64)]
+Proxy = <py_SecureRPyCProxy>(00000178df331ea0),
+RE = <py_module>(00000178ddcdec50),
+SYS = <py_ClientModuleWrapper>(00000178df226aa0),
+VersionWrapped = <py_ClientModuleWrapper>(00000178df3317e0),
+Version = '3.10.5 (tags/v3.10.5:f377153, Jun  6 2022, 16:14:13) [MSC v.1929 64 bit (AMD64)]'.
+
+============ Manual Wrap Test #3 ==========
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:wrapped_root:import_top_module(math), MATH),
+py_call(MATH:sqrt(49), SqrtResultWrapped),
+py_call(RE:'unwrap_value'(SqrtResultWrapped), SqrtResult),
+format('Remote math.sqrt(49): ~w~n', [SqrtResult]).
+
+Testing RPyC modules access...
+✓ RPyC modules access successful
+✓ Basic RPyC connection working
+✓ dict_wrapper available remotely
+Proxy: <py_SecureRPyCProxy>(00000178df227f10)
+_proxy: <function RootProxy.__getattr__.<locals>.remote_method at 0x00000178DF361900>
+exposed_import_top_module called with args=('math',), kwargs={}, result=<ServerRemoteModuleWrapper for 'math'>
+_proxy: <built-in function sqrt>
+Remote math.sqrt(49): 7.0
+Proxy = <py_SecureRPyCProxy>(00000178df227f10),
+RE = <py_module>(00000178ddcdec50),
+MATH = <py_ClientModuleWrapper>(00000178df225240),
+SqrtResultWrapped = <py_ClientModuleWrapper>(00000178df2243d0),
+SqrtResult = 7.0.
+
+============ Manual Wrap Test #4 ==========
+
+setup_proxy(Proxy),
+catch(
+    py_call(Proxy:wrapped_root:import_top_module(notamodule), X),
+    Error,
+    format('Expected error: ~w~n', [Error])
+).
+
+
+Testing RPyC modules access...
+✓ RPyC modules access successful
+✓ Basic RPyC connection working
+✓ dict_wrapper available remotely
+Proxy: <py_SecureRPyCProxy>(00000178df226170)
+_proxy: <function RootProxy.__getattr__.<locals>.remote_method at 0x00000178DF3597E0>
+Expected error: error(python_error(ModuleNotFoundError,<py_ModuleNotFoundError>(00000178df240cf0)),context(_1224,python_stack(<py_traceback>(00000178df364300))))
+Proxy = <py_SecureRPyCProxy>(00000178df226170),
+Error = error(python_error('ModuleNotFoundError', <py_ModuleNotFoundError>(00000178df240cf0)), context(_, python_stack(<py_traceback>(00000178df364300)))).
+
+============ Auto Wrap Test #1 ==========
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:'auto_root':import_top_module('xml.dom.minidom'), Minidom),
+py_call(Minidom:'__doc__', Doc),
+format('Minidom doc: ~w~n', [Doc]).
+
+Testing RPyC modules access...
+✓ RPyC modules access successful
+✓ Basic RPyC connection working
+✓ dict_wrapper available remotely
+Proxy: <py_SecureRPyCProxy>(00000178df0f8790)
+Minidom doc: Automatically wraps RPyC proxies for better usability.
+Proxy = <py_SecureRPyCProxy>(00000178df0f8790),
+RE = <py_module>(00000178ddcdec50),
+Minidom = <py_AutoWrapProxy>(00000178df0f8b80),
+Doc = 'Automatically wraps RPyC proxies for better usability.'.
+
+============ Auto Wrap Test #2 ==========
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:auto_root:import_top_module('os'), OS),
+format('OS: ~w~n', [OS]),
+py_call(OS:path, PathModule),
+format('PathModule: ~w~n', [PathModule]),
+py_call(PathModule:'__name__', PathName),
+format('OS path module name: ~w~n', [PathName]).
+
+Testing RPyC modules access...                     
+✓ RPyC modules access successful                                                             
+✓ Basic RPyC connection working                    
+✓ dict_wrapper available remotely                  
+Proxy: <py_SecureRPyCProxy>(00000178df2d2aa0)      
+OS: <py_AutoWrapProxy>(00000178df2d1570)           
+PathModule: <py_AutoWrapProxy>(00000178df2d1210)   
+OS path module name: ntpath                        
+Proxy = <py_SecureRPyCProxy>(00000178df2d2aa0),    
+RE = <py_module>(00000178ddcdec50),                
+OS = <py_AutoWrapProxy>(00000178df2d1570),         
+PathModule = <py_AutoWrapProxy>(00000178df2d1210), 
+PathName = ntpath.                                 
+
+============ Auto Wrap Test #3 ==========
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:auto_root:import_top_module('builtins'), Builtins),
+py_call(Builtins:len([1,2,3,4]), Length),
+format('Length of list: ~w~n', [Length]).
+
+Testing RPyC modules access...
+✓ RPyC modules access successful
+✓ Basic RPyC connection working
+✓ dict_wrapper available remotely
+Proxy: <py_SecureRPyCProxy>(00000178df2d3f40)
+Length of list: 4
+Proxy = <py_SecureRPyCProxy>(00000178df2d3f40),
+RE = <py_module>(00000178ddcdec50),
+Builtins = <py_AutoWrapProxy>(00000178df38a2f0),
+Length = 4.
+
+============ Auto Wrap Test #4 ==========
+
+setup_proxy(Proxy,RE),
+py_call(Proxy:auto_root:import_top_module('math'), Math),
+py_call(Math:factorial(5), Fact),
+format('Factorial of 5: ~w~n', [Fact]).
+
+Testing RPyC modules access...
+✓ RPyC modules access successful
+✓ Basic RPyC connection working
+✓ dict_wrapper available remotely
+Proxy: <py_SecureRPyCProxy>(00000178df3880d0)
+Factorial of 5: 120
+Proxy = <py_SecureRPyCProxy>(00000178df3880d0),
+RE = <py_module>(00000178ddcdec50),
+Math = <py_AutoWrapProxy>(00000178df250460),
+Fact = 120.
