@@ -262,6 +262,48 @@ process_file(Filename, Result) :-
 
 This shows Prolog handling files with the same error-handling patterns you'd use in Python or Java, just with different syntax.
 
+## Preface Part IV - Essential Janus Syntax Patterns
+
+While most Python-Prolog integration through Janus follows intuitive patterns, there's one **critical syntax difference** you'll encounter throughout this book:
+
+### Keyword Arguments in Janus
+
+**Python syntax:**
+
+```python
+subprocess.run(['python', '--version'], capture_output=True, text=True)
+```
+
+**Janus syntax:**
+
+```prolog
+py_call(RemoteSubprocess:run(['python', '--version'],  
+_{capture_output: @true, text: @true}), Result).
+```
+
+**Key Pattern**: Use `_{key: value}` to pass keyword arguments from Prolog to Python functions.
+
+- **NOT** `key=value` (invalid Prolog syntax)
+- **NOT** `py{key: value}` (passes dictionary as argument, doesn't explode as keywords)
+- **YES** `_{key: value}` (explodes dictionary as keyword arguments, like Python's `**dict`)
+
+### Why This Matters
+
+You'll see this pattern in **every chapter** for:
+- File operations with encoding specifications
+- Subprocess calls with options
+- Any Python function expecting keyword arguments
+
+We introduce this syntax briefly here and use it throughout Chapters 1-2 and Appendix B. **Appendix C** provides the complete explanation of why this syntax works and how to master it for advanced remote integration.
+
+### Learning Strategy
+
+- **Recognize the pattern** when you see `_{key: value}` in examples
+- **Copy the syntax** for your own code
+- **Understand the theory** when you reach Appendix C
+
+This approach lets you start coding immediately while building deeper understanding progressively.
+
 ---
 *Welcome to JanusBridge. Let's build the future of Python-Prolog integration together.*
 ## Part 4 Book Structure Preview
